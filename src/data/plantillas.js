@@ -28,7 +28,7 @@ export const PLANTILLAS = [
     categoria: 'Odontología',
     nombre: 'Clínica odontológica',
     descripcion: 'Landing para clínicas y consultorios dentales.',
-    url: null,
+    url: 'https://sector-salud-odontologia-umo9.vercel.app/',
     repo: null,
     preview: null,
   },
@@ -49,7 +49,7 @@ export const PLANTILLAS = [
   ].flatMap(({ categoria, base, ids, nombre, descripcion }) => ids.map((id, i) => ({
     id, categoria, nivel: i + 2, nombre, descripcion,
     traduccion: base,
-    url: id === 'tpl-004' ? 'https://profesionales-abogados-nivel-2-gqhr.vercel.app/' : id === 'tpl-005' ? 'https://profesionales-abogados-nivel-3.vercel.app/' : id === 'tpl-008' ? 'https://educacion-clases-nivel-2-two.vercel.app/' : id === 'tpl-009' ? 'https://educacion-clases-nivel3-tan.vercel.app/' : null,
+    url: id === 'tpl-004' ? 'https://profesionales-abogados-nivel-2-gqhr.vercel.app/' : id === 'tpl-005' ? 'https://profesionales-abogados-nivel-3.vercel.app/' : id === 'tpl-006' ? 'https://salud-odontologica-nivel-2.vercel.app/' : id === 'tpl-007' ? 'https://sector-salud-odontolog-a-nivel3.vercel.app/' : id === 'tpl-008' ? 'https://educacion-clases-nivel-2-two.vercel.app/' : id === 'tpl-009' ? 'https://educacion-clases-nivel3-tan.vercel.app/' : null,
     repo: null,
     preview: id === 'tpl-004' ? `${import.meta.env.BASE_URL}previews/abogados-n2.png` : id === 'tpl-008' ? `${import.meta.env.BASE_URL}previews/educacion-n2.png` : null,
   }))),
