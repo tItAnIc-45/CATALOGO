@@ -36,8 +36,12 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - name: Install and build
-        run: npm ci && npm run build
+      - name: Install
+        run: npm ci
+      - name: Comprobar catálogo
+        run: npm test
+      - name: Build
+        run: npm run build
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
