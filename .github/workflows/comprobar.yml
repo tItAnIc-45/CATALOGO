@@ -1,0 +1,31 @@
+# Comprueba el catálogo en cada Pull Request y en cada push a develop o main.
+# El despliegue a GitHub Pages (static.yml) sólo corre en main, así que este
+# workflow es el único que avisa antes de fusionar.
+name: Comprobar catálogo
+
+on:
+  pull_request:
+  push:
+    branches: ["develop", "main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Comprobar catálogo
+        run: npm test
+      - name: Build
+        run: npm run build
