@@ -1,4 +1,4 @@
-import { CATEGORIAS } from '../../data/plantillas.js';
+import { CATEGORIAS, PLANTILLAS } from '../../data/plantillas.js';
 import { usePreferencias } from '../../i18n/Preferencias.jsx';
 import './Filtros.css';
 
@@ -10,7 +10,7 @@ export default function Filtros({ categoria, onCategoria, total }) {
       <div className="filtros__chips" role="group" aria-label={t('gal.categoria')}>
         {opciones.map((c) => (
           <button key={c} type="button" className="chip" aria-pressed={categoria === c} onClick={() => onCategoria(c)}>
-            {c === 'Todas' ? t('gal.todas') : t(`cat.${c}`, undefined, c)}
+            {c === 'Todas' ? t('gal.todas') : t(`cat.${c}`, undefined, c)} ({c === 'Todas' ? PLANTILLAS.length : PLANTILLAS.filter((p) => p.categoria === c).length})
           </button>
         ))}
       </div>

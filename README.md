@@ -17,10 +17,12 @@ npm run preview    # prueba el build
 
 ```
 src/
-  assets/            Imágenes (logo, miniaturas)
+  assets/            Recursos e identidad visual (logo)
   components/        Un componente por carpeta: Nombre/Nombre.jsx + Nombre.css
     Header/  Hero/  Filtros/  TarjetaPlantilla/  VistaPrevia/  Footer/  Marca/
-  data/plantillas.js ÚNICO archivo a editar para agregar o cambiar plantillas
+  data/plantillas.js Datos del catálogo de plantillas
+public/
+  previews/          Capturas de vista previa de las plantillas
   App.jsx, App.css   Arma la página
   index.css          Tokens de marca, reinicio y botones
   main.jsx           Punto de entrada
@@ -31,7 +33,7 @@ src/
 Edita solo `src/data/plantillas.js`:
 
 - `url`: dirección del sitio publicado. Con `null` la tarjeta muestra "Próximamente".
-- `preview`: miniatura. Guarda la imagen en `src/assets/` e impórtala en ese archivo.
+- `preview`: miniatura. Guarda la imagen en `public/previews/` y referencia su ruta pública, por ejemplo `./previews/abogados-n1.png`.
 
 ## Despliegue
 
