@@ -22,6 +22,8 @@ export const TEXTOS = {
     'hero.ver': 'Ver plantillas',
     'gal.titulo': 'Elige tu plantilla', 'gal.categoria': 'Categoría', 'gal.todas': 'Todas', 'gal.total': 'Plantillas: {n}',
     'cat.Abogados': 'Abogados', 'cat.Odontología': 'Odontología', 'cat.Educación': 'Educación',
+    'tipo.landing': 'Landing', 'tipo.portafolio': 'Portafolio', 'tipo.tienda-online': 'Tienda online',
+    'estilo.moderno': 'Moderno', 'estilo.minimalista': 'Minimalista', 'estilo.oscuro': 'Oscuro',
     'tar.pendiente': 'Vista previa pendiente', 'tar.vista': 'Vista previa', 'tar.abrir': 'Abrir plantilla',
     'tar.pronto': 'Próximamente', 'tar.vistaDe': 'Vista previa de {nombre}', 'tar.alt': 'Vista de la plantilla {nombre}',
     'mod.tamano': 'Tamaño de pantalla', 'mod.escritorio': 'Escritorio', 'mod.celular': 'Celular', 'mod.cerrar': 'Cerrar',
