@@ -20,7 +20,7 @@ const server = await createServer({
 });
 
 try {
-  const { PLANTILLAS, CATEGORIAS } = await server.ssrLoadModule('/src/data/plantillas.js');
+  const { PLANTILLAS, CATEGORIAS, TIPOS_PAGINA, ESTILOS } = await server.ssrLoadModule('/src/data/plantillas.js');
   const { TEXTOS, IDIOMAS } = await server.ssrLoadModule('/src/i18n/textos.js');
   const { Preferencias } = await server.ssrLoadModule('/src/i18n/Preferencias.jsx');
   const { default: Tarjeta } = await server.ssrLoadModule('/src/components/TarjetaPlantilla/TarjetaPlantilla.jsx');
@@ -104,29 +104,100 @@ try {
 
   // ────────────────────────────────────────────────────────────────────────
   // 3. Interfaz renderizada en todos los idiomas
+  //    (filtros de varias selecciones, contadores, orden y limpiar todo)
   // ────────────────────────────────────────────────────────────────────────
-  const opciones = ['Todas', ...CATEGORIAS];
+  // Los tres ejes, igual que en App.jsx. `todas` es la clave del chip que
+  // apaga el grupo entero.
+  const GRUPOS = [
+    { campo: 'categoria', clave: 'cat', titulo: 'gal.categoria', todas: 'gal.todas', opciones: CATEGORIAS },
+    { campo: 'tipoPagina', clave: 'tipo', titulo: 'gal.tipo', todas: 'gal.todos', opciones: TIPOS_PAGINA },
+    { campo: 'estilo', clave: 'estilo', titulo: 'gal.estilo', todas: 'gal.todos', opciones: ESTILOS },
+  ];
+  const TOTAL_CHIPS = GRUPOS.reduce((n, g) => n + 1 + g.opciones.length, 0); // 12 hoy
+
+  // Las claves nuevas existen sólo en español; `t()` hace el respaldo, igual
+  // que en la página, así que el test usa la misma regla.
+  const txt = (codigo, clave) => TEXTOS[codigo][clave] ?? TEXTOS.es[clave];
+
+  // Contadores tal como los arma App.jsx: sobre lo que deja pasar el
+  // buscador, no sobre el total fijo del catálogo.
+  const conteosDe = (base) => Object.fromEntries(GRUPOS.map((g) => [g.campo, {
+    '': base.length,
+    ...Object.fromEntries(g.opciones.map((op) => [op, base.filter((p) => p[g.campo] === op).length])),
+  }]));
+
+  const construir = (activos = {}) => GRUPOS.map((g) => ({ ...g, activos: activos[g.campo] ?? new Set() }));
+  const pintar = (grupos, extras = {}) => render(Filtros, {
+    grupos, conteos: conteosDe(PLANTILLAS), total: PLANTILLAS.length, ...extras,
+  });
+
+  // ── 3a. Comportamiento de los filtros (una sola vez, en español) ────────
+  {
+    const sinActivos = pintar(construir());
+    assert.equal((sinActivos.match(/aria-pressed=/g) || []).length, TOTAL_CHIPS, 'faltan chips de los tres grupos');
+    assert.equal((sinActivos.match(/aria-pressed="true"/g) || []).length, GRUPOS.length, 'sin selección: sólo «Todos» de cada grupo');
+    assert.ok(!/Limpiar todo/.test(sinActivos), 'sin activos no puede verse «Limpiar todo»');
+    // Los filtros usan aria-pressed; aria-selected sólo lo usa la lista de
+    // sugerencias del buscador, que aquí está cerrada.
+    assert.ok(!/<button[^>]*aria-selected=/.test(sinActivos), 'los chips conservan aria-pressed, no aria-selected');
+
+    // Varias categorías y un tipo encendidos a la vez.
+    const varios = pintar(construir({
+      categoria: new Set(['Abogados', 'Odontología']),
+      tipoPagina: new Set(['landing']),
+    }), { hayActivos: true });
+    assert.equal((varios.match(/aria-pressed="true"/g) || []).length, 4, 'dos categorías + un tipo: 3 encendidos y «Todos» de estilo');
+    assert.ok(varios.includes('aria-pressed="true">Abogados'), 'Abogados sigue encendido');
+    assert.ok(varios.includes('aria-pressed="true">Odontología'), 'Odontología se enciende sin apagar la anterior');
+    assert.ok(varios.includes('aria-pressed="true">Landing'), 'el tipo de página se enciende con las categorías');
+    assert.ok(varios.includes('aria-pressed="false">Todas'), '«Todas» se apaga cuando hay categorías encendidas');
+    assert.ok(/Limpiar todo/.test(varios), 'con activos sí se ve «Limpiar todo»');
+
+    // Cada filtro encendido tiene su equis individual y nombre accesible.
+    for (const nombre of ['Abogados', 'Odontología', 'Landing']) {
+      assert.ok(varios.includes(`aria-label="${txt('es', 'filtros.quitar').replace('{c}', nombre)}"`), `falta la equis de «${nombre}»`);
+    }
+    assert.equal((varios.match(/chip--quitar/g) || []).length, 3, 'tres filtros activos con su equis');
+
+    // Todo es botón: nada de cajas clicables.
+    assert.ok(!/<div[^>]*onclick/i.test(varios), 'no puede haber divs clicables en los filtros');
+
+    // Los contadores salen de la lista que pasa el buscador, no del total.
+    const una = PLANTILLAS.slice(0, 1);
+    const soloUna = pintar(construir(), { conteos: conteosDe(una), total: una.length });
+    assert.match(soloUna, />Todas<span class="chip__n" aria-hidden="true">1<\/span>/, 'contador «Todas» recalculado a 1');
+    assert.match(soloUna, />Abogados<span class="chip__n" aria-hidden="true">1<\/span>/, 'contador «Abogados» recalculado a 1');
+    assert.match(soloUna, />Educación<span class="chip__n" aria-hidden="true">0<\/span>/, 'contador «Educación» recalculado a 0');
+    assert.ok(soloUna.includes(txt('es', 'gal.total').replace('{n}', 1)), 'el total mostrado es el de la búsqueda');
+  }
+
+  // ── 3b. Etiquetas correctas en los 8 idiomas ────────────────────────────
   for (const { codigo } of IDIOMAS) {
     globalThis.localStorage = { getItem: (clave) => (clave === 'tuplus-idioma' ? codigo : null) };
     const textos = TEXTOS[codigo];
     assert.ok(textos, `falta el bloque de idioma «${codigo}»`);
 
-    for (const categoria of opciones) {
-      const visibles = PLANTILLAS.filter((p) => categoria === 'Todas' || p.categoria === categoria);
-      const esperado = categoria === 'Todas' ? PLANTILLAS.length
-        : PLANTILLAS.filter((p) => p.categoria === categoria).length;
-      assert.equal(visibles.length, esperado, `${codigo}/${categoria}: contador mal calculado`);
+    const filtros = pintar(construir());
+    assert.equal((filtros.match(/aria-pressed=/g) || []).length, TOTAL_CHIPS, `${codigo}: faltan chips`);
 
-      const filtros = render(Filtros, { categoria, total: visibles.length, onCategoria() {} });
-      assert.equal((filtros.match(/aria-pressed="true"/g) || []).length, 1, `${codigo}/${categoria}: un solo chip activo`);
-      assert.equal((filtros.match(/aria-pressed=/g) || []).length, opciones.length, `${codigo}/${categoria}: faltan chips`);
-      assert.ok(filtros.includes(textos['gal.total'].replace('{n}', visibles.length)), `${codigo}/${categoria}: total visible`);
-
-      const etiqueta = categoria === 'Todas' ? textos['gal.todas'] : textos[`cat.${categoria}`];
+    for (const grupo of GRUPOS) {
+      assert.ok(filtros.includes(txt(codigo, grupo.titulo)), `${codigo}: falta el título «${txt(codigo, grupo.titulo)}»`);
       assert.ok(
-        filtros.includes(`aria-pressed="true">${etiqueta}`),
-        `${codigo}/${categoria}: la etiqueta «${etiqueta}» no coincide`,
+        filtros.includes(`aria-pressed="true">${txt(codigo, grupo.todas)}`),
+        `${codigo}: falta «${txt(codigo, grupo.todas)}» de ${grupo.campo}`,
       );
+      for (const opcion of grupo.opciones) {
+        const etiqueta = txt(codigo, `${grupo.clave}.${String(opcion).replace(/\s+/g, '-')}`);
+        assert.ok(filtros.includes(`>${etiqueta}<span`), `${codigo}: falta la opción «${etiqueta}»`);
+      }
+    }
+
+    assert.ok(filtros.includes(txt(codigo, 'gal.total').replace('{n}', PLANTILLAS.length)), `${codigo}: total visible`);
+
+    // Selector de orden con sus tres opciones.
+    assert.ok(filtros.includes(txt(codigo, 'gal.orden')), `${codigo}: falta la etiqueta de orden`);
+    for (const opcion of ['ord.relevancia', 'ord.nuevo', 'ord.nombre']) {
+      assert.ok(filtros.includes(`>${txt(codigo, opcion)}</option>`), `${codigo}: falta la opción «${txt(codigo, opcion)}»`);
     }
 
     for (const p of PLANTILLAS) {
