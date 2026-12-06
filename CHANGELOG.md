@@ -5,6 +5,67 @@ Las fechas son de fusión en `develop`.
 
 ---
 
+## 2026-12-05 — Capturas de Odontología (paso 0 de la T5)
+
+**Rama:** `feat/fotos-odontologia` → merge en `develop`
+**Commits:** `8c4b233` + merge `869d5d0`
+**Tarea del plan:** T5 · paso 0 · Fotos de Odontología *(sin dependencias)*
+
+### Por qué
+
+Odontología era la **única categoría sin ninguna vista previa**: sus tres plantillas
+tenían `preview: null` y sus tarjetas mostraban «Vista previa pendiente», aunque los
+tres sitios están publicados y funcionando. Con T1 los datos ya estaban listos y no
+hacía falta esperar a nadie.
+
+### Qué cambió
+
+| Archivo | Cambio |
+|---|---|
+| `public/previews/odontologia-n1.png` | **Nuevo**, 1080×728, 496 KB |
+| `public/previews/odontologia-n2.png` | **Nuevo**, 1080×728, 549 KB |
+| `public/previews/odontologia-n3.png` | **Nuevo**, 1080×728, 638 KB |
+| `src/data/plantillas.js` | Los tres `preview: null` de Odontología (`tpl-002`, `tpl-006`, `tpl-007`) pasan a apuntar a su captura. |
+
+### Cómo se capturaron
+
+1. Se abrió cada sitio publicado en el navegador y se capturó el **primer pliegue**
+   a 1296 px, como el resto del catálogo.
+2. Se redimensionó a **1080 px de ancho** con ImageMagick, para coincidir con las
+   capturas existentes (`abogados-n1`, `educacion-n1`, etc.).
+3. En la **nivel 2** había un modal promocional que reaparecía solo; se ocultó con
+   CSS inyectado antes de capturar, para que la vista previa muestre la página y no
+   el aviso.
+
+### Estado de las capturas
+
+```
+Categoría      Nivel 1            Nivel 2            Nivel 3
+Abogados       ✅ con captura      ✅ con captura      ⬜ sin captura
+Odontología    ✅ con captura      ✅ con captura      ✅ con captura   ← nuevo
+Educación      ✅ con captura      ✅ con captura      ⬜ sin captura
+
+9 plantillas · 7 con captura · 2 sin captura
+```
+
+### Comprobaciones
+
+| Caso | Resultado |
+|---|---|
+| `npm test` | 🟢 «las **7** capturas declaradas existen en public/» (era 4) |
+| `npm run build` | 🟢 sin errores |
+| Tarjetas de Odontología en la galería | 🟢 las 3 muestran su imagen |
+| Imágenes cargadas en el navegador | 🟢 7 de 7, `naturalWidth > 0` |
+
+### Observaciones pendientes
+
+1. **Faltan 2 capturas**: `abogados-n3` y `educacion-n3`. Son el resto de la T5.
+2. **Las tres capturas de Odontología pesan 1.7 MB en total.** Las existentes ya
+   llegaban a 988 KB, así que no es una regresión, pero si el catálogo crece
+   convendrá pasarlas a JPEG o reducir el peso.
+
+---
+
 ## 2026-12-05 — Filtros de varias selecciones y orden
 
 **Rama:** `feat/filtros-multiseleccion` → merge en `develop`
@@ -296,7 +357,7 @@ Detalle completo en las tareas que se repartieron entre Álvaro, Jorge y Luis.
 | T2 | Comprobación automática | Jorge | ✅ en `develop` |
 | T3 | Buscador con autocompletado | Luis | ✅ fusionada 2026-12-05 |
 | T4 | Filtros multiselección y orden | Jorge | ✅ fusionada 2026-12-05 |
-| T5 | Fotos de Odontología, insignias y rejilla | Jorge | ⬜ pendiente (fotos: sin dependencias) |
+| T5 | Fotos de Odontología, insignias y rejilla | Jorge | 🟡 paso 0 hecho (fotos de Odontología) |
 | T6 | Colecciones curadas y favoritos | Luis | ⬜ pendiente |
 
 **Orden de fusión:** T5 → T6.
