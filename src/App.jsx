@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { PLANTILLAS } from './data/plantillas.js';
 import { usePreferencias } from './i18n/Preferencias.jsx';
+import { buscarPlantillas } from './utils/busquedaPlantillas.js';
 import './App.css';
 import Intro from './components/Intro/Intro.jsx';
 import Header from './components/Header/Header.jsx';
@@ -14,11 +15,13 @@ import Footer from './components/Footer/Footer.jsx';
 export default function App() {
   const { t } = usePreferencias();
   const [categoria, setCategoria] = useState('Todas');
+  const [busqueda, setBusqueda] = useState('');
   const [abierta, setAbierta] = useState(null);
 
   const visibles = useMemo(
-    () => PLANTILLAS.filter((p) => categoria === 'Todas' || p.categoria === categoria),
-    [categoria]
+    () => buscarPlantillas(PLANTILLAS, busqueda)
+      .filter((p) => categoria === 'Todas' || p.categoria === categoria),
+    [busqueda, categoria]
   );
 
   return (
@@ -35,6 +38,9 @@ export default function App() {
               categoria={categoria}
               onCategoria={setCategoria}
               total={visibles.length}
+              busqueda={busqueda}
+              onBusqueda={setBusqueda}
+              sugerencias={visibles}
             />
             {visibles.length ? (
               <ul className="rejilla">
@@ -44,7 +50,15 @@ export default function App() {
                   </li>
                 ))}
               </ul>
-            ) : null}
+            ) : (
+              <div className="galeria__vacio">
+                <h3>{t('gal.sinResultados')}</h3>
+                <p>{t('gal.sinResultadosAyuda')}</p>
+                <button className="btn btn-claro" type="button" onClick={() => setBusqueda('')}>
+                  {t('gal.limpiar')}
+                </button>
+              </div>
+            )}
           </div>
         </section>
         <Contacto />
