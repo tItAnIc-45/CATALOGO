@@ -3,6 +3,9 @@
 
 .rejilla { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1.5rem; }
 .rejilla > li { display: flex; animation: aparece var(--m-300) var(--sale) both; }
+.galeria__vacio { padding: 2rem; text-align: center; background: var(--superficie); border: 1px solid var(--linea); border-radius: 0.75rem; }
+.galeria__vacio h3 { margin-bottom: 0.5rem; color: var(--titulo); font: 400 1.5rem/1.2 var(--fuente-titulo); }
+.galeria__vacio p { margin-bottom: 1.25rem; color: var(--texto-suave); }
 
 @media (prefers-reduced-motion: reduce) {
   .rejilla > li { animation: aparece var(--m-100) ease both; animation-delay: 0s; }

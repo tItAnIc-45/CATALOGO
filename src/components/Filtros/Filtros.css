@@ -1,10 +1,52 @@
-.filtros { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-block: 1.5rem 2rem; }
+.filtros { display: flex; flex-direction: column; gap: 1.25rem; margin-block: 1.5rem 2rem; }
+
+.buscador { position: relative; width: 100%; max-width: 38rem; }
+.buscador__etiqueta { display: block; margin-bottom: 0.4rem; color: var(--titulo); font-size: var(--t-sec); font-weight: 600; }
+.buscador__campo {
+  width: 100%; min-height: 46px; padding: 0.65rem 0.85rem;
+  color: var(--texto); background: var(--superficie); border: 1px solid var(--linea-fuerte); border-radius: 0.5rem;
+  font: inherit;
+}
+.buscador__campo:focus { border-color: var(--oro-fuerte); outline: 2px solid var(--oro-fuerte); outline-offset: 2px; }
+.buscador__sugerencias {
+  position: absolute; z-index: 5; top: 100%; right: 0; left: 0;
+  max-height: 16rem; overflow-y: auto; margin: 0.35rem 0 0; padding: 0.25rem;
+  list-style: none; background: var(--superficie); border: 1px solid var(--linea-fuerte); border-radius: 0.5rem;
+  box-shadow: var(--sombra);
+}
+.buscador__sugerencias li { padding: 0.6rem 0.75rem; border-radius: 0.3rem; cursor: pointer; }
+.buscador__sugerencias li[aria-selected='true'], .buscador__sugerencias li:hover { color: var(--titulo); background: var(--papel); }
+
+/* Los tres ejes: categoría, tipo de página y estilo */
+.filtros__grupos { display: flex; flex-direction: column; gap: 0.9rem; }
+.filtros__titulo {
+  margin-bottom: 0.45rem; font: 600 var(--t-meta)/1.4 var(--fuente);
+  color: var(--texto-suave); text-transform: uppercase; letter-spacing: 0.05em;
+}
 .filtros__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .chip {
+  display: inline-flex; align-items: center; gap: 0.45rem;
   min-height: 44px; padding: 0 1.1rem; font: 500 var(--t-sec)/1 var(--fuente);
   color: var(--titulo); background: transparent; border: 1px solid var(--linea-fuerte); border-radius: 0.5rem; cursor: pointer;
   transition: background-color var(--m-150) var(--sale), color var(--m-150) var(--sale), border-color var(--m-150) var(--sale);
 }
 .chip:hover { border-color: var(--titulo); }
 .chip[aria-pressed='true'] { background: var(--activo-fondo); border-color: var(--activo-fondo); color: var(--activo-texto); }
-.filtros__total { font-size: var(--t-sec); color: var(--texto-suave); }
+.chip__n { opacity: 0.6; font-size: var(--t-meta); }
+
+/* Filtros encendidos, con su equis individual */
+.filtros__activos { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.filtros__activos-etiqueta { font-size: var(--t-meta); color: var(--texto-suave); }
+.chip--quitar { border-style: dashed; }
+.chip--quitar span { font-size: 0.85em; }
+
+/* Orden, limpiar y contador */
+.filtros__barra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+.filtros__orden { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--t-sec); color: var(--texto-suave); }
+.filtros__orden select {
+  min-height: 44px; padding: 0 0.6rem;
+  color: var(--texto); background: var(--superficie); border: 1px solid var(--linea-fuerte); border-radius: 0.5rem;
+  font: 500 var(--t-sec)/1 var(--fuente); cursor: pointer;
+}
+.filtros__orden select:focus-visible { border-color: var(--oro-fuerte); }
+.filtros__total { margin-left: auto; font-size: var(--t-sec); color: var(--texto-suave); }

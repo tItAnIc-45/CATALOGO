@@ -13,7 +13,11 @@ function guardar(clave, valor) {
 function idiomaInicial() {
   const guardado = leer('tuplus-idioma');
   if (IDIOMAS.some((i) => i.codigo === guardado)) return guardado;
-  const del_navegador = (navigator.language || 'es').slice(0, 2).toLowerCase();
+  const del_navegador = (
+  typeof navigator !== 'undefined'
+    ? navigator.language || 'es'
+    : 'es'
+).slice(0, 2).toLowerCase();
   return IDIOMAS.some((i) => i.codigo === del_navegador) ? del_navegador : 'es';
 }
 
