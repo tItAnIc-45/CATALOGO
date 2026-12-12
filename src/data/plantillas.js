@@ -1,9 +1,9 @@
 // Catálogo de plantillas TUPLUS.
 // Las imágenes de vista previa están en public/previews/.
 
-export const CATEGORIAS = ['Abogados', 'Odontología', 'Educación'];
+export const CATEGORIAS = ['Abogados', 'Odontología', 'Educación', 'Agencia de turismo', 'Agroexportación', 'Hotelería', 'Medicina estética', 'Restaurante', 'Clínica privada', 'Psicología clínica'];
 
-export const TIPOS_PAGINA = ['landing', 'portafolio', 'tienda online'];
+export const TIPOS_PAGINA = ['landing', 'portafolio', 'tienda online', 'sistema de gestión'];
 
 export const ESTILOS = ['moderno', 'minimalista', 'oscuro'];
 
@@ -144,5 +144,26 @@ export const PLANTILLAS = [
     estado: 'publicada',
   },
 ];
+
+const independientes = [
+  ['astrubal', 'Abogados', 'Astrubal', 'https://b-proyecto-astrubal.vercel.app/'],
+  ['escuelas', 'Educación', 'Escuelas privadas', 'https://educacion-escuelas-privadas.vercel.app/'],
+].map(([id, categoria, nombre, url]) => ({ id, categoria, nombre, descripcion: `Proyecto independiente de ${categoria}.`, nivel: null, url, preview: null, tipoPagina: 'landing', estilo: 'moderno', estado: 'publicada' }));
+
+const nuevos = [
+  ['turismo', 'Agencia de turismo', 'TuViajero', ['https://d-agencia-turismo.vercel.app/']],
+  ['agro', 'Agroexportación', 'AndesSur Export', ['https://e-agroexportacion-ncid.vercel.app/']],
+  ['hotel', 'Hotelería', 'Terral', ['https://f-hoteleria.vercel.app/']],
+  ['estetica', 'Medicina estética', 'Ahri Clinic', ['https://ahri-clinic.vercel.app/', 'https://ahri-clinic-n2.vercel.app/', 'https://ahri-clinic-n3.vercel.app/']],
+  ['restaurante', 'Restaurante', 'Sistema de gestión de restaurante', ['https://restaurante-xi-nine.vercel.app/'], 'sistema de gestión'],
+  ['clinica', 'Clínica privada', 'Clínica Nova Alva', ['https://i-clinica-privada-i-clinica-privada.vercel.app/']],
+  ['psicologia', 'Psicología clínica', 'Lumen — Clínica Psicológica', ['https://psicologia-faqm575n3-lia-93c7.vercel.app/']],
+].flatMap(([id, categoria, nombre, urls, tipoPagina = 'landing']) => [1, 2, 3].map((nivel) => ({
+  id: `${id}-n${nivel}`, categoria, nombre, descripcion: `Proyecto web para ${categoria.toLowerCase()}.`, nivel,
+  url: urls[nivel - 1] ?? null, preview: null, tipoPagina, estilo: 'moderno', estado: urls[nivel - 1] ? 'publicada' : 'pendiente',
+})));
+
+PLANTILLAS.push(...independientes, ...nuevos);
+PLANTILLAS.sort ( (a, b) => CATEGORIAS.indexOf(a.categoria) - CATEGORIAS.indexOf(b.categoria) || (a.nivel ?? 4) - (b.nivel ?? 4));
 
 export const WHATSAPP = 'https://wa.me/51916828870';

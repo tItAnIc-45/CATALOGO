@@ -21,7 +21,10 @@ const GRUPOS = [
   { campo: 'categoria', dato: 'categoria', titulo: 'gal.categoria', todas: 'gal.todas', clave: 'cat', opciones: CATEGORIAS },
   { campo: 'tipoPagina', dato: 'tipoPagina', titulo: 'gal.tipo', todas: 'gal.todos', clave: 'tipo', opciones: TIPOS_PAGINA },
   { campo: 'estilo', dato: 'estilo', titulo: 'gal.estilo', todas: 'gal.todos', clave: 'estilo', opciones: ESTILOS },
+  { campo: 'nivel', dato: 'nivel', titulo: 'gal.nivel', todas: 'gal.todos', clave: 'nivel', opciones: [1, 2, 3, 'independiente'] },
+  { campo: 'disponibilidad', dato: 'disponibilidad', titulo: 'gal.disponibilidad', todas: 'gal.todos', clave: 'disponibilidad', opciones: ['disponible', 'pendiente'] },
 ];
+const valorGrupo = (p, campo) => campo === 'nivel' ? (p.nivel ?? 'independiente') : campo === 'disponibilidad' ? (p.url ? 'disponible' : 'pendiente') : p[campo];
 
 // 'relevancia' conserva el orden del archivo; 'nombre' ordena con reglas
 // españolas para que Álvarez quede antes que Zapata; 'nuevo' pone primero
@@ -34,7 +37,7 @@ function ordenar(lista, orden) {
 
 export default function App() {
   const { t } = usePreferencias();
-  const [conjuntos, setConjuntos] = useState(() => ({ categoria: VACIO(), tipoPagina: VACIO(), estilo: VACIO() }));
+  const [conjuntos, setConjuntos] = useState(() => Object.fromEntries(GRUPOS.map((g) => [g.campo, VACIO()])));
   const [busqueda, setBusqueda] = useState('');
   const [orden, setOrden] = useState('relevancia');
   const [abierta, setAbierta] = useState(null);
@@ -53,7 +56,7 @@ export default function App() {
     for (const g of grupos) {
       salida[g.campo] = { '': base.length };
       for (const opcion of g.opciones) {
-        salida[g.campo][opcion] = base.filter((p) => p[g.dato] === opcion).length;
+        salida[g.campo][opcion] = base.filter((p) => valorGrupo(p, g.dato) === opcion).length;
       }
     }
     return salida;
@@ -62,7 +65,7 @@ export default function App() {
   const visibles = useMemo(() => {
     let lista = base;
     for (const g of grupos) {
-      if (g.activos.size) lista = lista.filter((p) => g.activos.has(p[g.dato]));
+      if (g.activos.size) lista = lista.filter((p) => g.activos.has(valorGrupo(p, g.dato)));
     }
     return ordenar(lista, orden);
   }, [base, grupos, orden]);
@@ -83,8 +86,9 @@ export default function App() {
     setConjuntos((prev) => ({ ...prev, [campo]: VACIO() }));
 
   const limpiarTodo = () => {
-    setConjuntos({ categoria: VACIO(), tipoPagina: VACIO(), estilo: VACIO() });
+    setConjuntos(Object.fromEntries(GRUPOS.map((g) => [g.campo, VACIO()])));
     setBusqueda('');
+    setOrden('relevancia');
   };
 
   return (
@@ -103,6 +107,7 @@ export default function App() {
               onAlternar={alternar}
               onVaciar={vaciarGrupo}
               total={visibles.length}
+              disponibles={visibles.filter((p) => p.url).length}
               busqueda={busqueda}
               onBusqueda={setBusqueda}
               sugerencias={base}
