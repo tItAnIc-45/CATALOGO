@@ -50,3 +50,9 @@
 }
 .filtros__orden select:focus-visible { border-color: var(--oro-fuerte); }
 .filtros__total { margin-left: auto; font-size: var(--t-sec); color: var(--texto-suave); }
+.filtros__panel { margin: 1rem 0; }
+.filtros__panel summary { cursor: pointer; width: fit-content; padding: .6rem 1rem; border: 1px solid currentColor; border-radius: .5rem; font-weight: 600; }
+.filtros__panel summary:focus-visible, .buscador__limpiar:focus-visible { outline: 3px solid #c99f42; outline-offset: 3px; }
+.buscador { position: relative; }
+.buscador__campo { padding-right: 3rem; }
+.buscador__limpiar { position: absolute; right: .75rem; bottom: .6rem; border: 0; background: transparent; color: inherit; font-size: 1.5rem; cursor: pointer; }

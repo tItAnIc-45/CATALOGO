@@ -23,7 +23,7 @@ export default function TarjetaPlantilla({ plantilla: p, onVistaPrevia }) {
         ) : (
           <div className="tarjeta__hueco">
             <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d={ICONOS[p.categoria]} />
+              <path d={ICONOS[p.categoria] || 'M3 5h18v14H3zM3 9h18M7 7h.01M10 7h.01'} />
             </svg>
             <span>{t('tar.pendiente')}</span>
           </div>
@@ -37,7 +37,7 @@ export default function TarjetaPlantilla({ plantilla: p, onVistaPrevia }) {
       <div className="tarjeta__cuerpo">
         <div className="tarjeta__etiquetas">
           <p className="etiqueta">{t(`cat.${p.categoria}`, undefined, p.categoria)}</p>
-          <span className="tarjeta__nivel">{t('tar.nivel', { n: p.nivel })}</span>
+          <span className="tarjeta__nivel">{p.nivel == null ? t('tar.independiente') : t('tar.nivel', { n: p.nivel })}</span>
         </div>
         <h3>{nombre}</h3>
         <p className="tarjeta__desc">{descripcion}</p>

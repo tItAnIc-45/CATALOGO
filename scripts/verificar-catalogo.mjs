@@ -44,7 +44,7 @@ try {
     ids.add(p.id);
 
     assert.ok(CATEGORIAS.includes(p.categoria), `${p.id}: categoría «${p.categoria}» fuera de CATEGORIAS`);
-    assert.ok(NIVELES.includes(p.nivel), `${p.id}: nivel ${p.nivel} debe ser 1, 2 o 3`);
+    assert.ok(p.nivel === null || NIVELES.includes(p.nivel), `${p.id}: nivel inválido`);
     assert.ok(p.nombre?.trim(), `${p.id}: falta el nombre`);
     assert.ok(p.descripcion?.trim(), `${p.id}: falta la descripción`);
 
@@ -71,7 +71,7 @@ try {
 
   // Los niveles van de menor a mayor dentro de cada categoría.
   for (const cat of CATEGORIAS) {
-    const niveles = PLANTILLAS.filter((p) => p.categoria === cat).map((p) => p.nivel);
+    const niveles = PLANTILLAS.filter((p) => p.categoria === cat && p.nivel !== null).map((p) => p.nivel);
     assert.deepEqual(niveles, [...niveles].sort((a, b) => a - b), `${cat}: niveles desordenados`);
   }
 
@@ -202,7 +202,7 @@ try {
 
     for (const p of PLANTILLAS) {
       const html = render(Tarjeta, { plantilla: p, onVistaPrevia() {} });
-      assert.ok(html.includes(textos['tar.nivel'].replace('{n}', p.nivel)), `${codigo}/${p.id}: falta el nivel`);
+      assert.ok(html.includes(p.nivel === null ? textos['tar.independiente'] : textos['tar.nivel'].replace('{n}', p.nivel)), `${codigo}/${p.id}: falta la clasificación`);
       assert.ok(html.includes(textos['tar.vista']), `${codigo}/${p.id}: falta «Vista previa»`);
       assert.ok(html.includes(textos['tar.abrir']), `${codigo}/${p.id}: falta «Abrir plantilla»`);
       if (p.url) {

@@ -303,6 +303,30 @@ export const TEXTOS = {
 };
 const NIVELES = { es: 'Nivel {n}', en: 'Level {n}', de: 'Stufe {n}', fr: 'Niveau {n}', pt: 'Nível {n}', ja: 'レベル {n}', ru: 'Уровень {n}', zh: '级别 {n}' };
 for (const [codigo, nivel] of Object.entries(NIVELES)) TEXTOS[codigo]['tar.nivel'] = nivel;
+const CATALOGO_EXTRA = {
+  es: ['Filtros', 'Nivel', 'Disponibilidad', 'Proyecto independiente', 'Independientes', 'Disponibles', 'Próximamente', '{n} disponibles', '{n} próximamente'],
+  en: ['Filters', 'Level', 'Availability', 'Independent project', 'Independent', 'Available', 'Coming soon', '{n} available', '{n} coming soon'],
+  de: ['Filter', 'Stufe', 'Verfügbarkeit', 'Eigenständiges Projekt', 'Eigenständig', 'Verfügbar', 'Demnächst', '{n} verfügbar', '{n} demnächst'],
+  fr: ['Filtres', 'Niveau', 'Disponibilité', 'Projet indépendant', 'Indépendants', 'Disponibles', 'Bientôt', '{n} disponibles', '{n} bientôt'],
+  pt: ['Filtros', 'Nível', 'Disponibilidade', 'Projeto independente', 'Independentes', 'Disponíveis', 'Em breve', '{n} disponíveis', '{n} em breve'],
+  ja: ['フィルター', 'レベル', '提供状況', '独立したプロジェクト', '独立', '公開中', '近日公開', '{n} 公開中', '{n} 近日公開'],
+  ru: ['Фильтры', 'Уровень', 'Доступность', 'Отдельный проект', 'Отдельные', 'Доступно', 'Скоро', '{n} доступно', '{n} скоро'],
+  zh: ['筛选', '级别', '可用状态', '独立项目', '独立项目', '可用', '即将推出', '{n} 可用', '{n} 即将推出'],
+};
+Object.assign(TEXTOS.es, {
+  'cat.Agencia de turismo': 'Agencia de turismo', 'cat.Agroexportación': 'Agroexportación',
+  'cat.Hotelería': 'Hotelería', 'cat.Medicina estética': 'Medicina estética',
+  'cat.Restaurante': 'Restaurante', 'cat.Clínica privada': 'Clínica privada',
+  'cat.Psicología clínica': 'Psicología clínica', 'tipo.sistema-de-gestión': 'Sistema de gestión',
+});
+for (const categoria of ['Agencia de turismo', 'Agroexportación', 'Hotelería', 'Medicina estética', 'Restaurante', 'Clínica privada', 'Psicología clínica']) {
+  TEXTOS.es[`cat.${categoria.replace(/\s+/g, '-')}`] = categoria;
+}
+for (const [codigo, valores] of Object.entries(CATALOGO_EXTRA)) {
+  const claves = ['gal.filtros', 'gal.nivel', 'gal.disponibilidad', 'tar.independiente', 'nivel.independiente', 'disponibilidad.disponible', 'disponibilidad.pendiente', 'gal.disponibles', 'gal.pendientes'];
+  claves.forEach((clave, i) => { TEXTOS[codigo][clave] = valores[i]; });
+  for (const n of [1, 2, 3]) TEXTOS[codigo][`nivel.${n}`] = NIVELES[codigo].replace('{n}', n);
+}
 // Campos y piezas extra de la sección de contacto.
 const CONTACTO_EXTRA = {
   es: {
