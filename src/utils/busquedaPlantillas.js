@@ -26,6 +26,10 @@ function textoPlantilla(plantilla) {
     plantilla.nombre,
     plantilla.descripcion,
     plantilla.categoria,
+    plantilla.tipoPagina,
+    plantilla.nivel ? `nivel ${plantilla.nivel}` : 'independiente',
+    ...(plantilla.funciones || []),
+    ...(plantilla.palabrasClave || []),
     ...estilos,
   ].filter(Boolean).join(' '));
 }

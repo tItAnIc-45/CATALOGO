@@ -9,6 +9,7 @@ export default function Filtros({
   onAlternar = () => {},
   onVaciar = () => {},
   total = 0,
+  disponibles = 0,
   busqueda = '',
   onBusqueda = () => {},
   sugerencias = [],
@@ -89,6 +90,7 @@ export default function Filtros({
             setSugerenciaActiva(-1);
           }}
         />
+        {busqueda && <button type="button" className="buscador__limpiar" onClick={() => onBusqueda('')} aria-label={t('gal.limpiar')}>×</button>}
         {listaAbierta && listaSugerencias.length > 0 && (
           <ul className="buscador__sugerencias" id={idLista} role="listbox" aria-label={t('gal.sugerencias')}>
             {listaSugerencias.map((sugerencia, indice) => (
@@ -107,7 +109,7 @@ export default function Filtros({
         )}
       </div>
 
-      <div className="filtros__grupos">
+      <details className="filtros__panel"><summary>{t('gal.filtros')}</summary><div className="filtros__grupos">
         {grupos.map((grupo) => (
           <div key={grupo.campo} className="filtros__grupo">
             <p className="filtros__titulo" id={`titulo-${grupo.campo}`}>{t(grupo.titulo)}</p>
@@ -136,7 +138,7 @@ export default function Filtros({
             </div>
           </div>
         ))}
-      </div>
+      </div></details>
 
       {hayActivos && (
         <div className="filtros__activos" role="group" aria-label={t('filtros.activos')}>
@@ -185,6 +187,7 @@ export default function Filtros({
 
         <p className="filtros__total" role="status" aria-live="polite">
           {t('gal.total', { n: total })}
+          {' · '}{t('gal.disponibles', { n: disponibles })}{' · '}{t('gal.pendientes', { n: total - disponibles })}
         </p>
       </div>
     </div>
